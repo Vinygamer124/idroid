@@ -207,6 +207,10 @@
             android:theme="@android:style/Theme.Translucent.NoTitleBar"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout" />
         <service
+            android:name=".RecordService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
+        <service
             android:name=".ScreenshotService"
             android:exported="false"
             android:foregroundServiceType="mediaProjection" />

@@ -439,4 +439,9 @@
     <string name="nav_send_file">Gửi file sang iOS</string>
     <string name="shot_saved">Đã lưu vào Pictures/Screenshots</string>
     <string name="shot_failed">Không chụp được màn hình</string>
+    <string name="slow_title">Slow motion (thử nghiệm)</string>
+    <string name="slow_detail">Làm chậm animation UIKit 5 lần. Tắt toàn bộ phiên rồi mở lại.</string>
+    <string name="record_title">Quay màn hình</string>
+    <string name="record_detail">Ẩn nút nổi, không có tiếng. Lưu vào Movies/iDroid.</string>
+    <string name="record_stop">Chạm để dừng quay</string>
 </resources>

@@ -1816,6 +1816,16 @@ public final class SettingsActivity extends Activity {
             ui.switchRow(g, getString(R.string.stop_on_remove), getString(R.string.stop_on_remove_detail),
                     prefs.getBoolean(BackgroundService.STOP_ON_REMOVE, false),
                     (button, checked) -> prefs.edit().putBoolean(BackgroundService.STOP_ON_REMOVE, checked).apply());
+            ui.switchRow(g, getString(R.string.slow_title), getString(R.string.slow_detail),
+                    prefs.getBoolean("slow-motion", false),
+                    (button, checked) -> prefs.edit().putBoolean("slow-motion", checked).apply());
+            if (android.os.Build.VERSION.SDK_INT >= 29) {
+                ui.switchRow(g, getString(R.string.record_title), getString(R.string.record_detail),
+                        RecordService.active, (button, checked) -> {
+                            if (checked) startActivity(new android.content.Intent(this, ToolsActivity.class).setAction("record"));
+                            else stopService(new android.content.Intent(this, RecordService.class));
+                        });
+            }
         }
         if (current == Device.PAD) {
             android.content.SharedPreferences prefs = getSharedPreferences("panel", MODE_PRIVATE);

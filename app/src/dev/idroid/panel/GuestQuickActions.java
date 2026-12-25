@@ -60,7 +60,7 @@ final class GuestQuickActions {
 
     private void updateButton() {
         boolean show = active && !restarting && dialog == null && !ToolsActivity.busy
-                && prefs.getBoolean(QuickButton.ENABLED, true);
+                && prefs.getBoolean(QuickButton.ENABLED, true) && !RecordService.active;
         if (show && floating == null) {
             floating = new QuickButton(activity, prefs, background(24,
                     activity.getColor(R.color.quick_handle_top),

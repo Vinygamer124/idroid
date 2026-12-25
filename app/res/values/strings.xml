@@ -442,4 +442,9 @@
     <string name="nav_send_file">Send files to iOS</string>
     <string name="shot_saved">Screenshot saved to Pictures/Screenshots</string>
     <string name="shot_failed">Screenshot failed</string>
+    <string name="slow_title">Slow motion (experimental)</string>
+    <string name="slow_detail">Slows UIKit animations 5×. Shut down all instances, then reopen.</string>
+    <string name="record_title">Record screen</string>
+    <string name="record_detail">No floating button, no sound. Saved to Movies/iDroid.</string>
+    <string name="record_stop">Tap to stop recording</string>
 </resources>

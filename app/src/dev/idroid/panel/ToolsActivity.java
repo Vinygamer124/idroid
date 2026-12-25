@@ -26,7 +26,7 @@ public final class ToolsActivity extends Activity {
                 startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
                         .addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
                         .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true), 2);
-            } else if (Build.VERSION.SDK_INT >= 29) {
+            } else if (Build.VERSION.SDK_INT >= 29) {  // screenshot and recording
                 startActivityForResult(getSystemService(MediaProjectionManager.class)
                         .createScreenCaptureIntent(), 1);
             } else {
@@ -42,8 +42,13 @@ public final class ToolsActivity extends Activity {
         if (result != RESULT_OK || data == null) {
             end(false);
         } else if (request == 1) {
-            startForegroundService(new Intent(this, ScreenshotService.class)
+            boolean record = "record".equals(getIntent().getAction());
+            startForegroundService(new Intent(this, record ? RecordService.class : ScreenshotService.class)
                     .putExtra("code", result).putExtra("data", data));
+            if (record) {  // back to iOS
+                busy = false;
+                startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            }
             finish();  // busy until the service has its picture
         } else {
             send(data);

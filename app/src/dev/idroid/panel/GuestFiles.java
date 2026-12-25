@@ -94,6 +94,7 @@ final class GuestFiles {
             CarPlay.stop();
         }
         shallowFramebuffer(root);
+        slowMotion(c, root);
         timeZone(root, device);
         registry(c, root);
         if (enableCamera) camera(c, root);
@@ -447,6 +448,25 @@ final class GuestFiles {
      * cannot (backboardd aborts), and whose 10-bit words the display shows as 8-bit ones.
      * A file there with the key is left as it is.
      */
+    /** Experimental: UIKit's animation drag coefficient, in the same managed preferences. */
+    private static void slowMotion(Context c, File root) {
+        File f = new File(root, "private/var/Managed Preferences/mobile/.GlobalPreferences.plist");
+        boolean on = c.getSharedPreferences("panel", Context.MODE_PRIVATE).getBoolean("slow-motion", false);
+        try {
+            if (!f.exists()) return;
+            String old = new String(readAll(f), java.nio.charset.StandardCharsets.UTF_8);
+            if (!old.startsWith("<?xml")) { Log.w(TAG, "slow motion: preferences are not XML"); return; }
+            String s = old.replaceAll("\\s*<key>UIAnimationDragCoefficient</key>\\s*<real>[^<]*</real>", "");
+            if (on) s = s.replace("</dict>\n</plist>", "\t<key>UIAnimationDragCoefficient</key>\n\t<real>5</real>\n</dict>\n</plist>");
+            if (s.equals(old)) return;
+            try (OutputStream out = new FileOutputStream(f)) {
+                out.write(s.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            }
+        } catch (IOException e) {
+            Log.w(TAG, "cannot set slow motion", e);
+        }
+    }
+
     private static void shallowFramebuffer(File root) {
         File f = new File(root, "private/var/Managed Preferences/mobile/.GlobalPreferences.plist");
         String key = "CAEnableDeepFramebuffer";
