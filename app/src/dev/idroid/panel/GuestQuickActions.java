@@ -34,7 +34,7 @@ final class GuestQuickActions {
     private final Ui ui;
     private final SharedPreferences prefs;
     private final SharedPreferences.OnSharedPreferenceChangeListener changed = (p, key) -> {
-        if (QuickButton.ENABLED.equals(key)) updateButton();
+        if (QuickButton.ENABLED.equals(key) || "shot-done".equals(key)) updateButton();
     };
     private QuickButton floating;
     private boolean active;
@@ -59,7 +59,8 @@ final class GuestQuickActions {
     }
 
     private void updateButton() {
-        boolean show = active && !restarting && dialog == null && prefs.getBoolean(QuickButton.ENABLED, false);
+        boolean show = active && !restarting && dialog == null && !ToolsActivity.busy
+                && prefs.getBoolean(QuickButton.ENABLED, true);
         if (show && floating == null) {
             floating = new QuickButton(activity, prefs, background(24,
                     activity.getColor(R.color.quick_handle_top),
@@ -183,6 +184,9 @@ final class GuestQuickActions {
             if (d == dialog) dialog = null;
             updateButton();
         });
+        LinearLayout tools = row(box);
+        button(tools, R.drawable.nav_shot, R.string.nav_screenshot, () -> tool(ToolsActivity.SHOT));
+        button(tools, R.drawable.nav_send, R.string.nav_send_file, () -> tool(ToolsActivity.SEND));
         LinearLayout navigation = row(box);
         button(navigation, R.drawable.ic_tray_back, R.string.nav_back, () -> {
             if (panel.backStart(0, panel.getHeight() / 2f)) panel.backEnd(true);
@@ -226,6 +230,18 @@ final class GuestQuickActions {
         if (Build.VERSION.SDK_INT >= 31) w.setBackgroundBlurRadius(dp(24));
         w.setLayout(dp(220), android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
         dialog.show();
+        updateButton();
+    }
+
+    private void tool(String action) {
+        ToolsActivity.busy = true;  // the bubble stays hidden until the tool ends
+        updateButton();
+        activity.unpinIfPinned();
+        activity.startActivity(new Intent(activity, ToolsActivity.class).setAction(action));
+    }
+
+    /** Called when the panel is in front again. */
+    void refresh() {
         updateButton();
     }
 

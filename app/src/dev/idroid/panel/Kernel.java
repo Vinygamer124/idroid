@@ -223,7 +223,7 @@ final class Kernel {
         String macPanelSpec = null;
         if (device == Device.PHONE) {
             android.content.SharedPreferences prefs = c.getSharedPreferences(PhoneDisplay.PREFS, Context.MODE_PRIVATE);
-            int quality = prefs.getInt(PhoneDisplay.SCALE, 3);
+            int quality = prefs.getInt(PhoneDisplay.SCALE, WeakSoc.detected() ? 2 : 3);
             int points = prefs.getInt(PhoneDisplay.WIDTH, 390);
             try {
                 display = Device.phoneDisplay(c, points, quality).effective(extra);
@@ -384,7 +384,7 @@ final class Kernel {
         int beforeExtra = cmd.size();
         cmd.addAll(extra);
         boolean requestsGpu = BootStats.requestsGpu(cmd);
-        if (device.ios()) Locales.reduceTransparency(c, root, cpuDisplay);
+        if (device.ios()) Locales.reduceTransparency(c, root, cpuDisplay || WeakSoc.detected());
         if (program.isEmpty()) cmd.add("/sbin/launchd"); else cmd.addAll(program);
         File ended = new File(home, "ikernel.reboot");
         ended.delete();  // what an earlier system said as it ended

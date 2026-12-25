@@ -435,4 +435,8 @@
     <string name="settings_right_edge_home_off">Cử chỉ vuốt cạnh phải được tách khỏi phím Quay lại Android và gửi vào iOS</string>
     <string name="settings_right_edge_home_on">Vuốt từ cạnh phải Android sẽ bấm nút Home của iOS thay vì gửi vào iOS</string>
     <string name="status_failed_phantom">Có thể đã bị giới hạn 32 tiến trình con của Android dừng. Hãy gỡ giới hạn trong Tùy chọn nhà phát triển hoặc bằng ADB.</string>
+    <string name="nav_screenshot">Chụp màn hình</string>
+    <string name="nav_send_file">Gửi file sang iOS</string>
+    <string name="shot_saved">Đã lưu vào Pictures/Screenshots</string>
+    <string name="shot_failed">Không chụp được màn hình</string>
 </resources>

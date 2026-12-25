@@ -1588,7 +1588,7 @@ public final class SettingsActivity extends Activity {
         if (Device.current(this) == Device.PHONE) {
             android.content.SharedPreferences prefs = getSharedPreferences(PhoneDisplay.PREFS, MODE_PRIVATE);
             PhoneDisplay display = Device.phoneDisplay(this, prefs.getInt(PhoneDisplay.WIDTH, 390),
-                    prefs.getInt(PhoneDisplay.SCALE, 3));
+                    prefs.getInt(PhoneDisplay.SCALE, WeakSoc.detected() ? 2 : 3));
             phoneDisplay = display;
             LinearLayout screen = group(getString(R.string.phone_display));
             phoneZoomDetail = row(screen, getString(R.string.phone_zoom), pointsLabel(display.requestedWidth, display),
@@ -1742,7 +1742,7 @@ public final class SettingsActivity extends Activity {
             });
             android.content.SharedPreferences prefs = getSharedPreferences("panel", MODE_PRIVATE);
             ui.switchRow(g, getString(R.string.nav_button), getString(R.string.nav_button_detail),
-                    prefs.getBoolean(QuickButton.ENABLED, false),
+                    prefs.getBoolean(QuickButton.ENABLED, true),
                     (button, checked) -> prefs.edit().putBoolean(QuickButton.ENABLED, checked).apply());
         }
         if (current == Device.PHONE && Device.WATCH.installed(this)) {
@@ -3299,28 +3299,10 @@ public final class SettingsActivity extends Activity {
         label(head, getString(R.string.settings_version, version()), 14, GREY).setGravity(Gravity.CENTER_HORIZONTAL);
         body.addView(head);
 
-        LinearLayout g = group(null);
-        updateDetail = row(g, getString(R.string.settings_update), getString(R.string.settings_version, version()), v -> checkUpdate());
-        if (checking || updateFinished) applyUpdateResult(updateDetail);
-        ui.switchRow(g, getString(R.string.settings_beta), getString(R.string.settings_beta_detail), UpdateCheck.beta(this),
-                (button, checked) -> {
-                    UpdateCheck.setBeta(this, checked);
-                    if (checked) {
-                        button.post(this::checkUpdate);  // what turning it on is for
-                    } else {
-                        clearUpdateResult();
-                        if (updateDetail != null) {
-                            updateDetail.setText(getString(R.string.settings_version, version()));
-                            updateDetail.setTextColor(GREY);
-                        }
-                    }
-                });
-        ui.footer(g, getString(R.string.settings_beta_note));
+        LinearLayout g;
         paragraph(getString(R.string.about_body));
         g = group(null);
-        row(g, getString(R.string.about_site), "idroid.run", v -> UpdateCheck.open(this, SITE));
         row(g, getString(R.string.about_source), "github.com/" + UpdateCheck.REPO, v -> UpdateCheck.open(this, SOURCE));
-        row(g, getString(R.string.about_releases), null, v -> UpdateCheck.open(this, SOURCE + "/releases"));
         row(g, getString(R.string.settings_licenses), null, v -> go(Page.LICENSES));
         paragraph(getString(R.string.about_firmware));
         paragraph(getString(R.string.about_trademark));
