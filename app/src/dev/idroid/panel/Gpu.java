@@ -832,7 +832,7 @@ final class Gpu {
         // paces its frames at the limit and PanelView asks the panel for its reported rate.
         // Keep 60 Hz on small-floor GPUs (e.g. 2-core Mali-G57) so high-refresh panels do not saturate them.
         float allowed = allowedRate(c, device, a.small);
-        int limit = RefreshMode.current(c).hz;
+        int limit = RefreshMode.current(c).limit(WeakSoc.detected());
         if (limit > 0 && allowed > limit) allowed = limit;
         if (allowed >= 10) Collections.addAll(o, "--refresh", String.valueOf(Math.round(allowed)));
         return o;
@@ -862,6 +862,11 @@ final class Gpu {
             this.hz = hz;
         }
 
+        /** The limit for this phone: Auto holds a weak SoC to 60 Hz, for steadier frames. */
+        int limit(boolean weak) {
+            return this == AUTO && weak ? 60 : hz;
+        }
+
         static RefreshMode current(Context c) {
             String saved = WatchSettings.string(c, PREF, null);
             if (saved == null) return WatchSettings.flag(c, LEGACY_CAP_60, false) ? HZ60 : AUTO;
@@ -879,7 +884,7 @@ final class Gpu {
      * selected ceiling bounded by the screen, including equality; Auto remains 0.
      */
     static int limitedRate(Context c) {
-        int limit = RefreshMode.current(c).hz;
+        int limit = RefreshMode.current(c).limit(WeakSoc.detected());
         if (limit <= 0) return 0;
         float rate = Math.min(limit, allowedRate(c, false));
         return rate >= 10 ? Math.round(rate) : 0;

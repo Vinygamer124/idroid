@@ -25,6 +25,7 @@ public final class RecordService extends Service {
     private ParcelFileDescriptor file;
     private Uri uri;
     private boolean started;
+    private int width, height;
 
     @Override public IBinder onBind(Intent i) { return null; }
 
@@ -59,28 +60,43 @@ public final class RecordService extends Service {
         }, main);
         DisplayMetrics m = new DisplayMetrics();
         getSystemService(DisplayManager.class).getDisplay(Display.DEFAULT_DISPLAY).getRealMetrics(m);
-        float k = Math.min(1f, 1920f / Math.max(m.widthPixels, m.heightPixels));
-        int w = (int) (m.widthPixels * k) / 16 * 16, h = (int) (m.heightPixels * k) / 16 * 16;
         ContentValues v = new ContentValues();
         v.put(MediaStore.Video.Media.DISPLAY_NAME, "iDroid-" + System.currentTimeMillis() + ".mp4");
         v.put(MediaStore.Video.Media.MIME_TYPE, "video/mp4");
         v.put(MediaStore.Video.Media.RELATIVE_PATH, "Movies/iDroid");
         uri = getContentResolver().insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, v);
         file = getContentResolver().openFileDescriptor(uri, "rw");
-        recorder = new MediaRecorder();
-        recorder.setVideoSource(MediaRecorder.VideoSource.SURFACE);
-        recorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
-        recorder.setVideoEncoder(MediaRecorder.VideoEncoder.H264);
-        recorder.setVideoSize(w, h);
-        recorder.setVideoFrameRate(60);
-        recorder.setVideoEncodingBitRate(16_000_000);
-        recorder.setOutputFile(file.getFileDescriptor());
-        recorder.prepare();
-        display = projection.createVirtualDisplay("record", w, h, m.densityDpi,
+        // The encoder shares the GPU and memory with the guest: record less on a weak SoC,
+        // and fall back to the light profile where the full one cannot be prepared.
+        boolean light = WeakSoc.detected();
+        try {
+            prepare(m, light);
+        } catch (Exception e) {
+            if (light) throw e;
+            recorder.release();
+            recorder = null;
+            prepare(m, true);
+        }
+        display = projection.createVirtualDisplay("record", width, height, m.densityDpi,
                 DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, recorder.getSurface(), null, main);
         recorder.start();
         started = true;
         mark(true);
+    }
+
+    private void prepare(DisplayMetrics m, boolean light) throws Exception {
+        float k = Math.min(1f, (light ? 1280f : 1920f) / Math.max(m.widthPixels, m.heightPixels));
+        width = (int) (m.widthPixels * k) / 16 * 16;
+        height = (int) (m.heightPixels * k) / 16 * 16;
+        recorder = new MediaRecorder();
+        recorder.setVideoSource(MediaRecorder.VideoSource.SURFACE);
+        recorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
+        recorder.setVideoEncoder(MediaRecorder.VideoEncoder.H264);
+        recorder.setVideoSize(width, height);
+        recorder.setVideoFrameRate(light ? 30 : 60);
+        recorder.setVideoEncodingBitRate(light ? 8_000_000 : 16_000_000);
+        recorder.setOutputFile(file.getFileDescriptor());
+        recorder.prepare();
     }
 
     private void mark(boolean on) {
